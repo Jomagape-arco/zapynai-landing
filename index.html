@@ -835,6 +835,28 @@
                         </select>
                     </div>
 
+                    <div class="form-group">
+                        <label for="budget">Presupuesto aproximado</label>
+                        <select id="budget" name="budget">
+                            <option value="" selected>Prefiero no decirlo todavía</option>
+                            <option value="Menos de 2.000 €">Menos de 2.000 €</option>
+                            <option value="Entre 2.000 € y 5.000 €">Entre 2.000 € y 5.000 €</option>
+                            <option value="Más de 5.000 €">Más de 5.000 €</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="position:absolute; left:-9999px; top:-9999px;" aria-hidden="true">
+                        <label for="website">No rellenar este campo</label>
+                        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                    </div>
+
+                    <div class="form-group form-group-consent">
+                        <label class="consent-label">
+                            <input type="checkbox" id="consent" name="consent" required>
+                            <span>He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span>
+                        </label>
+                    </div>
+
                     <button type="submit" class="btn-primary btn-form">
                         <span>Solicitar diagnóstico gratuito</span>
                     </button>

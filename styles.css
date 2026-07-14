@@ -1508,6 +1508,33 @@ a {
     color: var(--text-muted);
 }
 
+.form-group-consent {
+    margin-top: 4px;
+}
+
+.consent-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.consent-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--purple);
+}
+
+.consent-label a {
+    color: inherit;
+    text-decoration: underline;
+}
+
 /* ===== Footer ===== */
 .footer {
     border-top: 1px solid var(--glass-border);

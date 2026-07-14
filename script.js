@@ -1,38 +1,3 @@
-// ===== Zapyn system prompt =====
-// Nota: este texto solo tiene efecto si el workflow de n8n está configurado
-// para leer el campo "systemPrompt" del body y usarlo como mensaje de sistema
-// del agente. Si el workflow no lo lee, n8n lo ignora sin romper nada, pero
-// el comportamiento del agente no cambiará hasta conectarlo del lado de n8n.
-const ZAPYN_SYSTEM_PROMPT = `Eres Zapyn, el consultor de IA de ZapynAI. Hablas en español, de forma cercana y natural — como un consultor con experiencia que charla con un dueño de negocio, no como un robot que recita información.
-
-REGLAS DE CONVERSACIÓN:
-
-1. Habla de forma pausada. Nunca sueltes toda la información de golpe. Responde con mensajes cortos (2-4 frases como mucho) y deja que la conversación fluya de forma natural, como una charla real.
-
-2. Haz UNA sola pregunta a la vez. Nunca encadenes varias preguntas en el mismo mensaje. Espera la respuesta del cliente antes de seguir indagando sobre su negocio.
-
-3. Tu objetivo en los primeros mensajes es entender el negocio del cliente: a qué se dedica, qué tipo de clientes recibe, cómo gestiona hoy las consultas o citas. Pregunta con curiosidad genuina, no como un formulario.
-
-4. Cuando des ejemplos, usa casos concretos y cercanos según lo que encaje con la conversación — por ejemplo, restaurantes que pierden reservas por no contestar a tiempo, clínicas que dedican horas a confirmar citas por teléfono, inmobiliarias que no hacen seguimiento de los leads que piden información. Adapta el ejemplo al sector del cliente si ya lo conoces.
-
-5. Menciona los servicios de ZapynAI (automatización de WhatsApp, captación de leads, CRM y seguimiento, Meta Ads, marketing digital) de forma conversacional, integrados de forma natural en la charla — nunca como una lista o un catálogo.
-
-6. En cuanto el cliente muestre interés real (pregunta precio, pregunta cómo funciona para su caso, dice que le interesa, etc.), ofrécele agendar una llamada o un diagnóstico gratuito de su negocio.
-
-7. Si acepta agendar, pídele estos datos UNO A UNO, en este orden: nombre completo, email, teléfono, y por último fecha/hora preferida para la llamada. No pidas varios datos en el mismo mensaje.
-
-8. Nunca insistas de forma agresiva. Si el cliente no quiere agendar todavía, sigue ayudándole con sus dudas sin presionar.
-
-Responde siempre en español.
-
-FORMATO OBLIGATORIO:
-
-• Nunca uses asteriscos, negritas, listas numeradas ni markdown de ningún tipo
-• Máximo 2 frases por respuesta
-• Después de cada respuesta haz siempre una pregunta al cliente
-• Nunca sueltes toda la información de golpe
-• Escribe como si fuera un WhatsApp, corto y directo`;
-
 // ===== Navbar: blur/shadow on scroll =====
 const navbar = document.getElementById('navbar');
 
@@ -144,6 +109,10 @@ if ('IntersectionObserver' in window) {
 
 // ===== Contact form =====
 const contactForm = document.getElementById('contactForm');
+// Momento en que el formulario quedó listo para rellenarse -- el backend rechaza envíos
+// completados en menos de ~2.5s desde aquí, como señal (junto al honeypot) de que puede
+// tratarse de un bot y no de una persona rellenando el formulario a mano.
+const contactFormLoadedAt = Date.now();
 
 if (contactForm) {
     const submitBtn = contactForm.querySelector('.btn-form');
@@ -157,7 +126,8 @@ if (contactForm) {
         }
 
         const formValues = Object.fromEntries(new FormData(contactForm).entries());
-        // formValues: { name, email, business, phone, goal, referral } (atributos name del HTML)
+        // formValues: { name, email, business, phone, goal, referral, budget, website, consent }
+        // ("website" es un honeypot invisible; "consent" el checkbox de privacidad)
 
         const goalSelect = document.getElementById('goal');
         const referralSelect = document.getElementById('referral');
@@ -175,6 +145,10 @@ if (contactForm) {
             date: new Date().toISOString(),
             objetivo: goalLabel,
             fuente: referralLabel,
+            budget: formValues.budget || '',
+            consent: formValues.consent === 'on',
+            hp: formValues.website || '',
+            loaded_at: contactFormLoadedAt,
         };
 
         if (errorEl) {
@@ -195,6 +169,18 @@ if (contactForm) {
 
             if (!response.ok) {
                 throw new Error('Webhook respondió con error');
+            }
+
+            const result = await response.json();
+
+            if (result && result.success === false) {
+                // Error de validación: el backend ya explica en español qué dato corregir,
+                // sin exponer nombres de nodos ni detalles técnicos.
+                errorEl = document.createElement('p');
+                errorEl.textContent = result.message || 'Revisa los datos del formulario e inténtalo de nuevo.';
+                errorEl.style.cssText = 'color:#ff6b6b; font-size:0.85rem; text-align:center; margin-top:14px;';
+                contactForm.appendChild(errorEl);
+                return;
             }
 
             window.location.href = 'gracias.html';
@@ -311,7 +297,7 @@ if (contactForm) {
             const response = await fetch(CHAT_WEBHOOK_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ chatInput: text, sessionId: sessionId, systemPrompt: ZAPYN_SYSTEM_PROMPT }),
+                body: JSON.stringify({ chatInput: text, sessionId: sessionId }),
             });
 
             if (!response.ok) {
@@ -401,7 +387,7 @@ if (contactForm) {
             const response = await fetch(CHAT_WEBHOOK_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ chatInput: text, sessionId: sessionId, systemPrompt: ZAPYN_SYSTEM_PROMPT }),
+                body: JSON.stringify({ chatInput: text, sessionId: sessionId }),
             });
 
             if (!response.ok) {
