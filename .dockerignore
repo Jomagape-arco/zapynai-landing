@@ -1,0 +1,10 @@
+# Archivos internos que no deben servirse en https://zapynai.com
+.git
+.claude
+.DS_Store
+**/.DS_Store
+CLAUDE.md
+Dockerfile
+.dockerignore
+workflows
+Hola Mundo
